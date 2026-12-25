@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Erased: The Idle War</title>
+<meta name="description" content="A stick figure idle action RPG. Twelve fighters, one eraser.">
+<meta name="theme-color" content="#17141b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Erased is a stick figure idle action RPG drawn on paper pages. Pick one of twelve classes as a giant hand erases the rest, battle waves on four floors, beat bosses, grow skill trees and open sealed envelopes with rare keys.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#17141b;color:#f4efe2;font:600 calc(var(--ts,1)*14px) system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;position:relative;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:#2a2531;border:2px solid #4b4357;border-radius:10px;min-height:44px;cursor:pointer;padding:4px 8px}
+button:disabled{opacity:.4}
+header{padding:6px 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.row>*{min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:#2a2531;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#8dffb0}
+#hpb i{background:#ff6b6b}#xpb i{background:#6bd6ff}
+small{color:#bdb4c9;font-size:calc(var(--ts,1)*12px)}
+header b,header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;min-height:0;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#boss{position:absolute;right:8px;bottom:8px;background:#8c1c2c;border-color:#ffb3b3}
+nav{display:grid;gap:6px;padding:6px 8px 0}
+#moves{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.move{position:relative;overflow:hidden;min-height:52px;font-size:calc(var(--ts,1)*13px)}
+.move i{position:absolute;inset:0 auto 0 0;width:0;background:#ffffff22}
+.move span{position:relative}
+.move.ready{border-color:var(--c);box-shadow:0 0 10px var(--c)}
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:6px}
+#tabs button{font-size:calc(var(--ts,1)*13px);padding:2px;min-height:44px}
+#subs{display:flex;gap:4px;padding-top:6px}#subs:empty{display:none}#subs button{flex:1;min-width:0;font-size:calc(var(--ts,1)*12px);padding:2px;min-height:38px}
+#menubtn{position:absolute;right:6px;top:6px;z-index:3;min-height:34px;width:38px;background:#17141bcc}
+.primary{background:linear-gradient(100deg,#00b7d6,#c51aa6);border-color:#fff;color:#fff;font-weight:800}
+.danger{background:#8c1c2c;border-color:#ffb3b3}
+.point{animation:point .8s infinite alternate;border-color:#ffd23f!important}
+@keyframes point{from{box-shadow:0 0 0 0 #ffd23f}to{box-shadow:0 0 0 5px #ffd23f88}}
+#tut{position:absolute;left:8px;right:8px;z-index:7;background:#fffdf5;color:#17141b;border:3px solid #17141b;border-radius:14px;padding:8px 10px;box-shadow:0 6px 0 #0006}
+#tut p{font-size:calc(var(--ts,1)*13px);margin-bottom:6px}#tut div{display:flex;justify-content:space-between;gap:8px}#tut button{min-height:36px;color:#f4efe2}#tutnext{margin-left:auto}
+.teaching .sheet{padding-bottom:130px}
+#title,#scene{position:absolute;inset:0;display:flex;flex-direction:column;background:#17141b;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#title{z-index:9}#scene{z-index:10}
+#tcv,#sccv{flex:1;min-height:0;width:100%}
+#tmenu{display:flex;flex-direction:column;gap:8px;padding:12px 18px;max-height:62%;overflow-y:auto}
+#tmenu>*{flex:none}#tmenu button{min-height:48px;font-size:calc(var(--ts,1)*16px)}
+#scbox{display:grid;gap:8px;padding:14px 18px}#sctext{font:600 calc(var(--ts,1)*17px)/1.4 Georgia,serif;min-height:5.8em}#scbox button{min-height:46px}
+.slider{display:flex;align-items:center;gap:10px}.slider span{width:110px}.slider input{flex:1;min-height:36px}
+.sheet{position:absolute;inset:0;background:#17141bf7;display:flex;flex-direction:column;z-index:5;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+.sheet[hidden],[hidden]{display:none!important}
+.sheet h2{font:900 calc(var(--ts,1)*20px) Georgia,serif}
+.body{overflow-y:auto;flex:1;padding:8px 0;display:flex;flex-direction:column;gap:8px}
+.card{background:#231f2a;border:2px solid #3b3447;border-radius:10px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:start}
+.grid button{font-size:calc(var(--ts,1)*12px);min-height:58px;width:100%}
+.on{border-color:#8dffb0!important;color:#8dffb0}
+textarea{width:100%;height:70px;background:#100e14;color:#f4efe2;border:1px solid #4b4357;border-radius:8px;font-size:calc(var(--ts,1)*12px)}
+#intro{position:absolute;inset:0;z-index:8;background:#efe7d4;color:#17141b;display:flex;flex-direction:column}
+#intro canvas{flex:1;min-height:0}
+#ic{background:#17141b;color:#f4efe2;padding:8px;display:grid;gap:6px}
+#picks{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#picks button{font-size:calc(var(--ts,1)*11px);padding:2px;min-height:40px}
+#styles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#styles button{font-size:calc(var(--ts,1)*12px);min-height:36px}
+#toast{position:absolute;left:8px;right:8px;top:calc(var(--ts,1)*118px);text-align:center;pointer-events:none;z-index:4;font-size:calc(var(--ts,1)*13px)}
+#toast div{background:#17141bee;border:1px solid #8dffb0;border-radius:8px;padding:5px;margin-bottom:4px}
+.field{width:100%;min-height:44px;background:#100e14;color:#f4efe2;border:1px solid #4b4357;border-radius:8px;padding:0 10px;font:inherit;user-select:auto;-webkit-user-select:auto}
+textarea{user-select:auto;-webkit-user-select:auto}
+@media (orientation:landscape) and (max-height:500px){#app{max-width:none;display:grid;grid-template-columns:82vh minmax(0,1fr);grid-template-rows:auto auto auto 1fr;align-content:start}header{grid-column:2;grid-row:1}#stage{grid-column:1;grid-row:1/5;height:100vh}#moves{grid-column:2;grid-row:2}#tabs{grid-column:2;grid-row:3}#tabs button{font-size:calc(var(--ts,1)*11px)}.move{min-height:40px}#toast{top:6px;right:auto;width:82vh}#title,#scene{flex-direction:row}#tmenu{max-height:none;width:42%;justify-content:center}#scbox{width:45%;align-content:center}#tcv,#sccv{height:100%}}
+#tabs button{font-size:calc(min(var(--ts,1),1.3)*13px)}
+.move{font-size:calc(min(var(--ts,1),1.35)*13px);line-height:1.15}
+button{overflow-wrap:anywhere}#tabs button{overflow-wrap:normal}
+#subs{flex-wrap:wrap}#subs button{flex:1 0 auto}
+header b{min-width:0}
+#tut{max-height:55%;overflow-y:auto}
+#ic{max-height:68%;overflow-y:auto}
+#scbox{max-height:65%;overflow-y:auto}
+.bigtext .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bigtext #picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bigtext .row{flex-wrap:wrap;row-gap:0}
+.bigtext .slider{flex-wrap:wrap}.bigtext .slider span{width:100%}
+.contrast,.contrast body{background:#000;color:#fff}
+.contrast small{color:#fff}
+.contrast button{background:#000;border-color:#fff;color:#fff}
+.contrast button:disabled{opacity:.65;border-style:dashed}
+.contrast .card{background:#000;border-color:#fff}
+.contrast .sheet{background:#000}
+.contrast .on{border-color:#ffe600!important;color:#ffe600}
+.contrast .primary{background:#ffe600;color:#000;border-color:#fff}
+.contrast #tut{background:#fff;color:#000}.contrast #tut button{color:#fff}.contrast #tut .primary{color:#000}
+.body>*{flex:none}
+.move{overflow-wrap:normal}
+.bigtext #moves:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bigtext .move{min-height:46px}
+#picks button{font-size:calc(min(var(--ts,1),1.2)*11px)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="row"><b id="place"></b><small id="lvl"></small></div>
+<div class="bar" id="hpb"><i></i></div><div class="bar" id="xpb"><i></i></div><div class="bar" id="kb"><i></i></div>
+<div class="row"><small id="prog"></small><small id="purse"></small></div>
+</header>
+<div id="stage"><button id="menubtn" aria-label="Menu">☰</button><canvas id="c" aria-label="Battle on four floors"></canvas><button id="boss" hidden>Challenge boss</button></div>
+<nav id="moves"></nav>
+<nav id="tabs"><button data-g="hero">Hero</button><button data-g="play">Play</button><button data-g="loot">Loot</button><button data-g="book">Book</button><button data-g="share">Share</button></nav>
+<div id="toast" aria-live="polite"></div>
+<div id="tut" hidden><p id="tuttext"></p><div><button id="tutskip">Skip tutorial</button><button id="tutnext" class="primary">Next</button></div></div>
+<section id="title" hidden><canvas id="tcv" aria-label="Erased: The Idle War"></canvas><div id="tmenu"></div></section>
+<section id="scene" hidden><canvas id="sccv" aria-hidden="true"></canvas><div id="scbox"><b id="sctitle"></b><p id="sctext"></p><button id="scnext" class="primary">Next</button><button id="scskip">Skip story</button></div></section>
+<section class="sheet" id="sheet" hidden><div class="row"><h2 id="stitle"></h2><button id="close">Close</button></div><div id="subs"></div><div class="body" id="sbody"></div></section>
+<div id="intro" hidden><canvas id="ic0"></canvas><div id="ic"><div id="itext"></div><div id="picks"></div><div id="styles"></div><button id="go" disabled>Tap a fighter to choose</button></div></div>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="draw.js"></script>
+<script src="moves.js"></script><script src="ults.js"></script><script src="builds.js"></script>
+<script src="audio.js"></script><script src="modes.js"></script><script src="mech.js"></script><script src="tree.js"></script><script>weaveTalents();deepenTree()</script>
+<script src="style.js"></script>
+<script src="meta.js"></script>
+<script src="story.js"></script>
+<script src="title.js"></script>
+<script src="ui.js"></script>
+<script src="share.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
