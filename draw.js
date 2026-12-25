@@ -172,7 +172,7 @@ function minionFigure(m){
   if(m.kind==='beast'){g.strokeStyle=g.fillStyle=m.c;g.shadowColor=rimFor(m.c);g.lineWidth=5*s;g.lineCap='round';const x=m.x,y=m.y,f=m.face,w=Math.sin(m.walk)*6;
     line(x-f*12*s,y-14*s,x+f*10*s,y-16*s);line(x-f*12*s,y-14*s,x-f*14*s+w,y);line(x+f*10*s,y-16*s,x+f*12*s-w,y);circle(x+f*16*s,y-21*s,7*s);line(x-f*12*s,y-14*s,x-f*22*s,y-26*s)}
   else{const neck=figure(m.x,m.y,m.face,m.walk,!!m.jump,m.kind==='skeleton'?'#f4efe2':m.c,.95*s);
-    g.strokeStyle=m.kind==='skeleton'?'#f4efe2':m.c;g.lineWidth=3.4;limb(m.x,neck+4,m.x+m.face*14,neck+6,m.x+m.face*22,neck-8);
+    g.strokeStyle=m.kind==='skeleton'?'#f4efe2':m.c;g.lineWidth=3.4;limb(m.x,neck+4,m.x+m.face*9,neck+10,m.x+m.face*14,neck+7);if(m.job)jobGear(m,neck);else{g.strokeStyle='#eef';line(m.x+m.face*14,neck+7,m.x+m.face*23,neck-8)}
     if(m.kind==='skeleton'){g.strokeStyle=m.c;g.lineWidth=1.5;for(let i=6;i<15;i+=4)line(m.x-5,neck+i,m.x+6,neck+i)}
     if(m.kind==='puppet'){g.strokeStyle=m.c;g.lineWidth=1;line(m.x,neck-12,m.x+Math.sin(T*5+m.walk)*8,neck-70)}}
   noGlow();g.globalAlpha=1;

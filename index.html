@@ -99,7 +99,18 @@ header b{min-width:0}
 .bigtext #moves:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bigtext .move{min-height:46px}
 #picks button{font-size:calc(min(var(--ts,1),1.2)*11px)}
+#extras{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#extras button{background:#ffcc33;color:#17141b;border:2px solid #17141b;padding:8px 12px;font-size:calc(var(--ts,1)*13px)}
+#extras button[hidden]{display:none}
+#buffs{position:absolute;left:0;right:0;bottom:calc(var(--ts,1)*13px + 36px);text-align:center;pointer-events:none;z-index:3;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000;font-size:calc(var(--ts,1)*13px);font-weight:800}
+#boons{position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#17141b;border:2px solid #ffcc33;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:80%;overflow-y:auto;color:#fff}
+#boons[hidden]{display:none}
+#moves.many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row}
+#moves.many .move{min-width:0;font-size:calc(min(var(--ts,1),1.25)*11.5px);overflow-wrap:normal;line-height:1.1;padding-left:3px;padding-right:3px}
+.bigtext #moves.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bigtext #moves.many .move{min-height:40px;font-size:calc(1.2*11.5px)}
 </style>
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div id="app">
@@ -108,7 +119,8 @@ header b{min-width:0}
 <div class="bar" id="hpb"><i></i></div><div class="bar" id="xpb"><i></i></div><div class="bar" id="kb"><i></i></div>
 <div class="row"><small id="prog"></small><small id="purse"></small></div>
 </header>
-<div id="stage"><button id="menubtn" aria-label="Menu">☰</button><canvas id="c" aria-label="Battle on four floors"></canvas><button id="boss" hidden>Challenge boss</button></div>
+<div id="stage"><button id="menubtn" aria-label="Menu">☰</button><div id="extras"><button id="giftbtn" hidden>🎁 Gift</button><button id="rushbtn" hidden>Ink Rush!</button></div><div id="buffs"></div><canvas id="c" aria-label="Battle on four floors"></canvas><button id="boss" hidden>Challenge boss</button></div>
+<div id="boons" hidden></div>
 <nav id="moves"></nav>
 <nav id="tabs"><button data-g="hero">Hero</button><button data-g="play">Play</button><button data-g="loot">Loot</button><button data-g="book">Book</button><button data-g="share">Share</button></nav>
 <div id="toast" aria-live="polite"></div>
@@ -116,6 +128,7 @@ header b{min-width:0}
 <section id="title" hidden><canvas id="tcv" aria-label="Erased: The Idle War"></canvas><div id="tmenu"></div></section>
 <section id="scene" hidden><canvas id="sccv" aria-hidden="true"></canvas><div id="scbox"><b id="sctitle"></b><p id="sctext"></p><button id="scnext" class="primary">Next</button><button id="scskip">Skip story</button></div></section>
 <section class="sheet" id="sheet" hidden><div class="row"><h2 id="stitle"></h2><button id="close">Close</button></div><div id="subs"></div><div class="body" id="sbody"></div></section>
+<section id="petpick" hidden><canvas id="pcv" aria-label="Choose your pet"></canvas><div id="pc"><p id="ptext"></p><div id="ppicks"></div><button id="pgo" class="primary" disabled></button><button id="plater">Choose later</button></div></section>
 <div id="intro" hidden><canvas id="ic0"></canvas><div id="ic"><div id="itext"></div><div id="picks"></div><div id="styles"></div><button id="go" disabled>Tap a fighter to choose</button></div></div>
 </div>
 <script src="data.js"></script>
@@ -129,6 +142,9 @@ header b{min-width:0}
 <script src="title.js"></script>
 <script src="ui.js"></script>
 <script src="share.js"></script>
+<script src="arsenal.js"></script>
+<script src="pets.js"></script>
+<script src="expand.js"></script><script src="ui2.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

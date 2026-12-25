@@ -16,7 +16,7 @@ const TIER_STORY=[
 ['The Forgotten Library','Nib: "Every story the Author abandoned is shelved here. Some of them would like to be finished. Some would like to eat you."'],
 ['The Dream Draft','Nib: "The Author is asleep and drawing anyway. Nothing here has to make sense. Hit it until it does."'],
 ['The War of Editors','Nib: "Now everyone has an opinion about how our story should go. You have a weapon. I like your odds."'],
-['The Final Word','Nib: "One stretch left. Not to escape the ending. To earn a good one. Let\'s go write it."']];
+['The Final Word','Nib: "No more running from the ending. Time to earn a good one. Let\'s go write it."']];
 const ENDING='The last full stop cracks. Behind it there is no eraser, only a blank page and a tired Author holding a pen. "I thought it was not good enough," the Author says. Nib hops into their hand. "So make the next line better." The Author begins to draw. This time, you get a say.';
 const TAUNTS=['See me after class.','You are not to scale.','One more round. You insist.','You are already overdue.','KA-POW goes your hope!','You are not in the plans.','Detention. Permanent.','Handle me with care? No.','You cannot afford this.','X marks your grave.',
 'Tomorrow you are old news.','Everything rots. Even ink.','Kneel before the gold leaf.','I can see right through you.','Let your colors run.','You will make fine kindling.','Breathe deep, little doodle.','Watch your step. It burns.','Feed yourself in. Slowly.','Strike once. Burn forever.',
@@ -58,9 +58,9 @@ function drawScene(dt){
 function storyCheck(){
   if(scene||intro||boss||run||!P.cls||tut)return;
   P.seen=P.seen||[];
-  if(P.page>=200&&!P.seen.includes('end'))return showScene('The End, and the beginning',ENDING,'end','Keep drawing',()=>{P.seen.push('end');save()});
-  const t=Math.min(9,P.page/20|0);
-  if(P.page<200&&!P.seen.includes('t'+t))showScene('Tier '+(t+1)+': '+TIER_STORY[t][0],TIER_STORY[t][1],'nib','Onward',()=>{P.seen.push('t'+t);save()});
+  if(P.page>=lastPage()&&!P.seen.includes('end2'))return showScene('The End, and the beginning',ENDING,'end','Keep drawing',()=>{P.seen.push('end2');save()});
+  const t=Math.min(TIERS.length-1,P.page/20|0);
+  if(P.page<lastPage()&&!P.seen.includes('t'+t))showScene('Tier '+(t+1)+': '+TIER_STORY[t][0],TIER_STORY[t][1],'nib','Onward',()=>{P.seen.push('t'+t);save()});
 }
 // ---- the tutorial ----
 let tut=null;

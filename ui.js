@@ -69,12 +69,12 @@ function duoButton(){const b=el('button','move');b.id='duo';b.style.setProperty(
 const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
 function hud(){
   if(!P.cls)return;
-  set('place',(P.page<200?'Tier '+((P.page/20|0)+1):'Endless')+' · '+theme().name+' · '+PAGE_NAMES[P.page%4]);
+  set('place',(P.page<lastPage()?'Tier '+((P.page/20|0)+1):'Endless')+' · '+theme().name+' · '+PAGE_NAMES[P.page%4]);
   set('lvl','Lv '+P.lvl+' '+CLS[P.cls].name);
   $('hpb').firstChild.style.width=clamp(hero.hp/maxHp(),0,1)*100+'%';
   $('xpb').firstChild.style.width=P.xp/xpNeed()*100+'%';
   $('kb').firstChild.style.width=P.kills/KILLS_PER_PAGE*100+'%';
-  set('prog','Page '+(P.page+1)+(P.page<200?'/200':'')+' · '+P.kills+'/'+KILLS_PER_PAGE+' erased');
+  set('prog','Page '+(P.page+1)+(P.page<lastPage()?'/'+lastPage():'')+' · '+P.kills+'/'+KILLS_PER_PAGE+' erased');
   set('purse','🔑'+P.keys+' ('+P.frags+'/5)  ✉'+P.sealed+'  ink '+P.ink);
   [...$('moves').children].forEach((b,i)=>{const v=i<2?1-cds[i]/moveCd(i):i===2?charge/NEED:1-duoCd/DUO_CD;b.firstChild.style.width=(v>=1?0:v*100)+'%';b.classList.toggle('ready',v>=1)});
   $('boss').hidden=!P.ready||!!boss;
@@ -113,7 +113,7 @@ today(box){
   const [kind,n]=LOGIN[i],l=btn(P.daily.login?'Daily reward claimed':'Claim day '+(i+1)+' of 28: '+n+' '+kind,()=>{claimLogin();act()},P.daily.login?'':'on');l.disabled=P.daily.login;box.append(l);
   box.append(el('b',null,'Today\'s tasks'));
   P.daily.q.forEach((q,k)=>{const have=Math.min(q.n,stat(q.k)-q.base),b=btn(q.text+' · '+(q.done?'done':have+'/'+q.n),()=>{claimQuest(k);act()},!q.done&&have>=q.n?'on':'');b.disabled=q.done||have<q.n;box.append(b)});
-  const nb=btn(P.daily.nemesis?'Nemesis beaten today':'Fight the Nemesis of the Day (1 key, 60 stamps)',()=>{shut();startBoss(true)});nb.disabled=P.daily.nemesis||!!boss;box.append(nb);
+  const nb=btn(P.daily.nemesis?'Nemesis beaten today':'Fight the Nemesis of the Day (win 1 key, 60 stamps)',()=>{shut();startBoss(true)});nb.disabled=P.daily.nemesis||!!boss;box.append(nb);
   const wh=Math.min(15000,P.total-P.week.base),wb=btn('Weekly: erase '+wh+'/15000 · 3 keys'+(P.week.done?' · done':''),()=>{claimWeek();act()});wb.disabled=P.week.done||wh<15000;box.append(wb);
   box.append(el('b',null,'Achievements'));
   ACH.forEach(([k,name,what,steps],a)=>{const t=P.ach[k]||0,goal=steps[Math.min(t,steps.length-1)],ready=t<steps.length&&stat(k)>=goal;const b=btn(name+' '+t+'/10 · '+Math.min(stat(k),goal)+'/'+goal+' '+what,()=>{claimAch(a);act()},ready?'on':'');b.disabled=!ready;box.append(b)});
@@ -128,7 +128,7 @@ events(box){
   box.append(el('b',null,'Every week'));WEEKDAY.forEach(w=>box.append(el('small',null,w[0]+': +'+w[2]+'% '+EFFECT[w[1]][2])));
 },
 style(box){
-  const names={line:'Line',head:'Head',extra:'Back & aura',pet:'Pet',blade:'Weapon',splash:'Kill splash'},tabs=el('div','grid');
+  const names={line:'Line',head:'Head',extra:'Back & aura',pet:'Charm',blade:'Weapon',splash:'Kill splash'},tabs=el('div','grid');
   for(const k in names)tabs.append(btn(names[k]+' '+P.own[k].length+'/'+COSMETICS[k].length,()=>{slot=k;render()},k===slot?'on':''));
   const view=el('canvas');view.style.cssText='height:150px;flex:none;border-radius:10px';view.id='view';
   box.append(view,tabs,el('small',null,'Stamps: '+P.stamps+'. Tap a locked style to buy it for 120 stamps. Envelopes, events and achievements give them too.'));
@@ -181,7 +181,7 @@ map(box){
   box.append(card(el('b',null,'Redraw the book'),el('br'),el('small',null,'Start over from page 1 at level 1. Keep gear, styles, keys and allies. Earn graphite for permanent power. Graphite: '+P.graphite+' · Redraws: '+P.redraws)));
   let sure=false;const rd=btn(P.best<39?'Opens at page 40':'Redraw for '+redrawGain()+' graphite',()=>{if(!sure){sure=true;rd.textContent='Tap again to redraw';return}redraw();act()});rd.disabled=P.best<39||!!boss;box.append(rd);
   if(P.redraws||P.graphite){const gr=el('div','grid');MARGIN.forEach(([k,n,v])=>{const b=btn(n+' '+(P.margin[k]||0)+' · +'+v+'% · costs '+marginCost(k),()=>{buyMargin(k);act()});b.disabled=P.graphite<marginCost(k);gr.append(b)});box.append(gr)}
-  if(P.best>=200){const b=btn('Endless Margins: page '+(P.best+1),()=>{travel(P.best);shut()});b.disabled=!!boss;box.append(b)}
+  if(P.best>=lastPage()){const b=btn('Endless Margins: page '+(P.best+1),()=>{travel(P.best);shut()});b.disabled=!!boss;box.append(b)}
   if(boss)box.append(el('small',null,'Finish the boss fight before you travel.'));
   TIERS.forEach((name,t)=>{box.append(el('b',null,'Tier '+(t+1)+': '+name));
     for(let n=0;n<5;n++){const ch=t*5+n,open=P.best>=ch*4;const row=el('div','row');const label=el('small',null,open?CH[ch].name:'???');label.style.flex='1';row.append(label);
@@ -210,11 +210,11 @@ journal(box){
   box.append(el('b',null,'The story so far'));
   box.append(btn('Watch the prologue again',()=>{shut();prologue(()=>{})}));
   TIER_STORY.forEach(([n,line_],i)=>{const seen=(P.seen||[]).includes('t'+i);box.append(card(el('b',null,seen?'Tier '+(i+1)+': '+n:'Tier '+(i+1)+': ???'),el('br'),el('small',null,seen?line_:'Not reached yet.')))});
-  if((P.seen||[]).includes('end'))box.append(card(el('b',null,'The ending'),el('br'),el('small',null,ENDING)));
+  if((P.seen||[]).includes('end2'))box.append(card(el('b',null,'The ending'),el('br'),el('small',null,ENDING)));
   box.append(btn('Replay the tutorial',()=>{shut();startTutorial()}));
 },
 bestiary(box){
-  box.append(el('small',null,'Each rank gives +2% damage and health. Each chapter boss beaten gives +1% damage. Bosses: '+bossesBeaten()+'/50.'));
+  box.append(el('small',null,'Each rank gives +2% damage and health. Each chapter boss beaten gives +1% damage. Bosses: '+bossesBeaten()+'/'+CH.length+'.'));
   Object.entries(FOES).forEach(([k,n])=>{const have=(P.bestiary||{})[k]||0,r=beastRank(k);box.append(card(el('b',null,n+' · rank '+r+'/6'),el('br'),el('small',null,have+(r<6?' / '+BEAST_STEPS[r]:'')+' erased')))});
   const gr=el('div','grid');CH.forEach((c,i)=>{const won=P.cleared.includes('p'+(i*4+3));const k=card(el('small',null,won?c.boss:'???'));if(won)k.style.borderColor=c.foe==='#1a1a1a'?'#8dffb0':c.foe;gr.append(k)});box.append(gr);
 }};
@@ -265,4 +265,6 @@ function boot(){
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot(()=>({save:P.cls?JSON.stringify(P):null}));
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot();
+// start only once every script, the arsenal included, has loaded
+const begin=()=>window.claude?.hot?.ready?window.claude.hot.ready(boot):boot();
+document.readyState==='loading'?addEventListener('DOMContentLoaded',begin):begin();

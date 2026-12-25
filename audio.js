@@ -18,7 +18,7 @@ t1:{bpm:112,root:-4,prog:[[0,3,7],[5,8,12],[-2,2,5],[0,3,7]],lead:'square',drum:
 t2:{bpm:92,root:-9,prog:[[0,3,7],[-4,0,3],[-5,-2,2],[0,3,7]],lead:'sine',drum:1,mel:[19,null,null,15,null,null,14,null,12,null,null,null,10,null,null,null]},
 t3:{bpm:124,root:-7,prog:[[0,3,7],[1,5,8],[-2,2,5],[1,5,8]],lead:'sawtooth',drum:1,mel:[12,13,null,16,null,13,12,null,19,null,16,null,13,null,null,null]},
 t4:{bpm:100,root:-5,prog:[[0,3,7],[3,7,10],[-2,2,5],[-4,0,3]],lead:'triangle',drum:1,mel:[15,null,14,null,12,null,19,null,17,null,15,14,12,null,null,null]}};
-for(let i=5;i<10;i++){const b=SONGS['t'+(i-5)];SONGS['t'+i]={...b,root:b.root+2,bpm:b.bpm+10,mel:b.mel.map((v,j)=>b.mel[(j+4)%16])}}
+for(let i=5;i<15;i++){const b=SONGS['t'+(i-5)];SONGS['t'+i]={...b,root:b.root+2,bpm:b.bpm+10,mel:b.mel.map((v,j)=>b.mel[(j+4)%16])}}
 function note(f,at,dur,type,vol){const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(vol,at+.02);v.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(v).connect(MUS.g);o.start(at);o.stop(at+dur+.02)}
 function thump(at,f,dur,vol){const o=AC.createOscillator(),v=AC.createGain();o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(35,at+dur);v.gain.setValueAtTime(vol,at);v.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(v).connect(MUS.g);o.start(at);o.stop(at+dur)}
 let songNow=()=>'title';

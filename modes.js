@@ -8,7 +8,7 @@ const towerFloor=()=>P.tower||1;
 function beginRun(type){
   if(run||boss||hero.dead||ult)return toast('Finish what you are doing first');
   endArt();foes=[];minions=[];fx=[];shots=[];hero.hp=maxHp();spawnT=.2;
-  if(type==='tower'){const n=towerFloor();run={type,page:Math.min(260,n*3),need:25+Math.min(75,n),got:0,time:60,hp:1,atk:1,name:'Ink Tower · floor '+n}}
+  if(type==='tower'){const n=towerFloor();run={type,page:Math.min(360,n*3),need:25+Math.min(75,n),got:0,time:60,hp:1,atk:1,name:'Ink Tower · floor '+n}}
   if(type==='trial'){if(P.trialDay===today())return toast('Come back tomorrow');const [name,,m]=trialToday();run={type,page:Math.max(0,P.best-4),need:80,got:0,time:m.time||75,hp:m.hp||1,atk:m.atk||1,swarm:m.swarm,name:'Trial · '+name}}
   if(type==='rush'){const list=[...new Set(P.cleared.map(id=>chapterOf(+id.slice(1))))].sort((a,b)=>a-b).slice(-8);if(!list.length)return toast('Beat a chapter boss first');run={type,list,at:0,page:0,hp:1,atk:1,name:'Boss Rush'};rushBoss()}
   toast(run.name+' begins!');sfx('boss');
@@ -45,7 +45,7 @@ function claimTrip(i){
 const spares=t=>P.gear.filter(x=>x.tier===t&&!P.eq.includes(x.id));
 const forgeCost=t=>Math.round(120*Math.pow(3,t));
 function forge(t){
-  const s=spares(t).sort((a,b)=>a.val-b.val).slice(0,3);if(t>3||s.length<3||P.ink<forgeCost(t))return;
+  const s=spares(t).sort((a,b)=>a.val-b.val).slice(0,3);if(t>=RARITY.length-1||s.length<3||P.ink<forgeCost(t))return;
   P.ink-=forgeCost(t);P.gear=P.gear.filter(x=>!s.includes(x));const gr=rollGear(t+1);gr.tier=t+1;addGear(gr);count('forged');sfx('loot');toast('Forged: '+RARITY[gr.tier][0]+' '+SLOTS[gr.slot]);
 }
 const rerollCost=g_=>Math.round(80*RARITY[g_.tier][2]*(1+(g_.rolls||0)));

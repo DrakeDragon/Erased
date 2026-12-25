@@ -72,6 +72,7 @@ Sea of Commas|#10243a|#20446b|#cfeaff|#ffd166|waves|burst|The Long Sentence|Run 
 Alphabet Graveyard|#565b52|#767c70|#f0f2e8|#c8ff5a|smudge|grave|Zed the Last|Last Letter|hp|35
 Gilded Endpapers|#3a2a0c|#6b4f1a|#ffeeb8|#ff5d3a|halftone|castle|The Gilder|Gold Edge|ink|35
 The Last Full Stop|#000000|#242424|#ffffff|#ff0040|dots|hand|FULL STOP|The Period|dmg|40`.split('\n').map(l=>{const [name,paper,rule,ink,foe,pat,doodle,boss,power,stat,amt]=l.split('|');return{name,paper,rule,ink,foe,pat,doodle,boss,power,stat,amt:+amt}});
+const lastPage=()=>TIERS.length*20;
 const PAGE_NAMES=['Morning','Noon','Dusk','Midnight'];
 const KILLS_PER_PAGE=250;
 

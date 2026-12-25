@@ -69,7 +69,7 @@ function dirtyStats(){totals=null}
 function calcTotals(){
   const t={};addTree(t);
   if(P.cls){t.dmg=(t.dmg||0)+mastery()*2;t.hp=(t.hp||0)+mastery()}
-  if(P.cls){buildStats(t);modeStats(t)}
+  if(P.cls){buildStats(t);modeStats(t);boonStats(t)}
   for(const [k,,v] of MARGIN)t[k]=(t[k]||0)+v*(P.margin[k]||0);
   if(P.cls){const e=currentEvent(),w=WEEKDAY[new Date().getDay()];t[e.stat]=(t[e.stat]||0)+e.amt;t[w[1]]=(t[w[1]]||0)+w[2]}
   return t;

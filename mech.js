@@ -3,7 +3,7 @@ const BAL={butcher:1.5,grave:1.3,hex:1.18,blood:1.16,samurai:1.24,mirror:1.07,st
 const BOSSBAL={reaper:1.2,blood:2,bone:.87,chrono:1.3,hex:.81,butcher:1.7,puppet:.72,storm:.72,ink:.93,grave:1.35};
 let CTX=null,STATES={},MS={},mfx=0;
 const flag=b=>!!P.tree['c'+CTX+b];
-const mastery=(cls=P.cls)=>Math.min(100,Math.floor(Math.sqrt(((P.mastery||{})[cls]||0)/300)));
+const mastery=(cls=P.cls)=>Math.min(150,Math.floor(Math.sqrt(((P.mastery||{})[cls]||0)/300)));
 const mReset=()=>{STATES={}};
 const col=()=>CLS[CTX].color;
 // run a piece of one class's rule with that class's own numbers and memory
@@ -20,7 +20,7 @@ function V(k){
   return v;
 }
 // power grows again at mastery 25, 50, 75 and 100
-const mpow=()=>(1+.25*Math.floor(mastery(CTX)/25))*(CTX===P.cls?1+.25*[0,1,2].filter(b=>P.tree['a'+CTX+b]).length:.7);
+const mpow=()=>(1+.25*Math.floor(mastery(CTX)/25))*(CTX===P.cls?1+.25*[0,1,2].reduce((a,b)=>a+(P.tree['a'+CTX+b]?1:0)+(P.tree['z'+CTX+b]?1:0),0):.7);
 
 const MECH={
 reaper:{name:'Souls',text:'Kills bank souls. A full bank looses spirit skulls that hunt.',base:{cap:12,skulls:4,power:4,gain:1},

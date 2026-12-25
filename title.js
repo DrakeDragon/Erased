@@ -2,7 +2,7 @@
 let title=null;
 const BACKUP=SAVE+'.backup';
 const hasSave=()=>{try{return !!localStorage.getItem(SAVE)}catch(e){return !!P.cls}};
-songNow=()=>title||intro||scene?'title':boss?'boss':P.cls?'t'+((fightPage()/20|0)%10):'title';
+songNow=()=>title||intro||scene?'title':boss?'boss':P.cls?'t'+((fightPage()/20|0)%15):'title';
 function openTitle(){
   title={t:0,view:'main'};$('title').hidden=false;shut();titleMenu();
 }

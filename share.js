@@ -1,5 +1,5 @@
 // Build screen, the share card and friend codes.
-const RANKS=[[0,'SCRIBBLE','#cfc8da'],[600,'SKETCH','#8dffb0'],[1500,'INKED','#6bd6ff'],[3000,'BOLD','#c58cff'],[5500,'ILLUSTRATED','#ff4fd8'],[9000,'MASTERPIECE','#ffd23f'],[14000,'LEGEND','#ff6b4a']];
+const RANKS=[[0,'SCRIBBLE','#cfc8da'],[600,'SKETCH','#8dffb0'],[1500,'INKED','#6bd6ff'],[3000,'BOLD','#c58cff'],[5500,'ILLUSTRATED','#ff4fd8'],[9000,'MASTERPIECE','#ffd23f'],[14000,'LEGEND','#ff6b4a'],[22000,'MYTH','#3ff5d0']];
 const achTotal=()=>Object.values(P.ach||{}).reduce((a,b)=>a+b,0);
 const masterySum=()=>CLASSES.reduce((a,c)=>a+mastery(c.id),0);
 const powerScore=()=>Math.round(P.lvl*8+P.best*30+masterySum()*20+(P.found||[]).length*60+(P.duos||[]).length*15+achTotal()*25+(P.redraws||0)*400);
@@ -41,7 +41,7 @@ function drawCard(cv_){
   say(d.n.toUpperCase(),540,956,40,soft);say(d.t.toUpperCase(),540,1026,66,ink,'center','900',940);
   say(cls.name+(d.q?' × '+CLS[d.q].name+'  ·  '+duoName(d.c,d.q):''),540,1092,34,paper?'#17141b':cls.color);
   box(90,1138,900,196,34,paper?'#17141b':'#ffffff14',frame,6);say('POWER SCORE',540,1180,30,paper?'#cfc8da':soft);say(d.s.toLocaleString('en-US'),540,1264,118,rank[2]);
-  [['PAGE',d.b],['LEVEL',d.l],['MASTERY',d.m],['ERASED',d.k>999999?(d.k/1e6).toFixed(1)+'M':d.k>9999?(d.k/1000|0)+'K':d.k],['COMBOS',d.f+'/'+COMBOS.length],['BADGES',d.a+'/100']].forEach(([n,v],i)=>{const a=90+(i%3)*306,b=1360+(i/3|0)*132;box(a,b,288,116,26,paper?'#fffdf5':'#ffffff12',paper?'#17141b':'#ffffff33',3);say(String(v),a+144,b+46,54,ink);say(n,a+144,b+92,24,soft)});
+  [['PAGE',d.b],['LEVEL',d.l],['MASTERY',d.m],['ERASED',d.k>999999?(d.k/1e6).toFixed(1)+'M':d.k>9999?(d.k/1000|0)+'K':d.k],['COMBOS',d.f+'/'+COMBOS.length],['BADGES',d.a+'/'+ACH.length*10]].forEach(([n,v],i)=>{const a=90+(i%3)*306,b=1360+(i/3|0)*132;box(a,b,288,116,26,paper?'#fffdf5':'#ffffff12',paper?'#17141b':'#ffffff33',3);say(String(v),a+144,b+46,54,ink);say(n,a+144,b+92,24,soft)});
   d.pg.slice(0,3).forEach((p,i)=>{box(90+i*306,1638,288,72,36,paper?'#17141b':cls.color+'33',cls.color,4);say(PAGES[p][0].replace('Page of ','').replace('the ',''),234+i*306,1675,30,paper?'#fff':ink,'center','800',260)});
   if(!d.pg.length)say('no torn pages equipped yet',540,1674,28,soft);
   say('CAN YOU BEAT MY PAGE '+d.b+'?',540,1780,54,ink);say('send me your friend code',540,1842,30,soft);

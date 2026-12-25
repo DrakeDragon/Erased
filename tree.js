@@ -29,18 +29,19 @@ for(const id in BRANCH_DEF)BRANCHES[id]=BRANCH_DEF[id].map((s,b)=>{const [name,s
 function weaveTalents(){for(const id in BRANCHES)BRANCHES[id].forEach((br,b)=>{const t=MECH[id].talents[b].split(';');br.cap=br.cap;br.rule=MECH[id].caps[b];
   t.forEach((s,i)=>{const [name,param,val]=s.split(','),r=i*2+1,n=br.rows[r][1],v=+val;n.param=param;n.val=v;n.stat=null;n.name=name;n.text=(v>0?'+':'')+v+' '+MECH[id].labels[param]})})}
 // rows 9 to 12 and an apex in every branch
-const ELDER=['Elder','Mythic','Primal','Final'],LEAN=['dmg','spd','art','crit','mdmg','hp','boss','summon','critd','artcd','guard','charge'];
+const ELDER=['Elder','Mythic','Primal','Final','Ancient','Eternal','Boundless','Forsaken','Sovereign','Absolute'].slice(0,8),LEAN=['dmg','spd','art','crit','mdmg','hp','boss','summon','critd','artcd','guard','charge'];
 function deepenTree(){CLASSES.forEach((cls,ci)=>BRANCHES[cls.id].forEach((br,b)=>{
   // each class swaps some of the ordinary stats for its own favorites
   br.rows.forEach((row,r)=>row.forEach((n,c)=>{if(c===2&&n.stat&&r%2===0){const f=LEAN[(ci+b*4+r/2)%12];if(!row.some(o=>o!==n&&o.stat===f)){n.stat=f;n.val=EFFECT[f][1]*(1+(r>>2));n.name=n.name.split(' ')[0]+' '+EFFECT[f][0]}}}));
-  ELDER.forEach((w,k)=>{br.rows.push(br.rows[k*2+(k>1?0:0)].map((n,c)=>{const m={...n,id:cls.id+b+(8+k)+c,name:w+' '+n.name};if(n.stat)m.val=n.val*(3+(k>1));return m}));
-    if(k%2===0){const src=br.rows[k+1][1],m=br.rows[8+k][1];Object.assign(m,{stat:null,param:src.param,val:src.val,name:w+' '+src.name,text:src.text})}})}))}
+  ELDER.forEach((w,k)=>{br.rows.push(br.rows[(k*2)%8+(k>=4?1:0)].map((n,c)=>{const m={...n,id:cls.id+b+(8+k)+c,name:w+' '+n.name};if(n.stat)m.val=n.val*(3+(k>1)+(k>3)+(k>5));return m}));
+    if(k%2===0){const src=br.rows[[1,3,5,7][(k/2)%4]][1],m=br.rows[8+k][1];Object.assign(m,{stat:null,param:src.param,val:src.val,name:w+' '+src.name,text:src.text})}})}))}
 const hasApex=b=>!!P.tree['a'+P.cls+b];
-const APEX_NEED=110,APEX_COST=10;
+const APEX_NEED=110,APEX_COST=10,LEGEND_NEED=200,LEGEND_COST=15;
+const hasLegend=b=>!!P.tree['z'+P.cls+b];
 const rank=id=>P.tree['n'+id]||0;
 const branchSpent=(cls,b)=>BRANCHES[cls][b].rows.flat().reduce((a,n)=>a+rank(n.id),0);
 const hasCap=b=>!!P.tree['c'+P.cls+b];
-const treeSpent=()=>!P.cls?0:BRANCHES[P.cls].reduce((a,br,b)=>a+branchSpent(P.cls,b)+(hasCap(b)?5:0)+(hasApex(b)?APEX_COST:0),0);
+const treeSpent=()=>!P.cls?0:BRANCHES[P.cls].reduce((a,br,b)=>a+branchSpent(P.cls,b)+(hasCap(b)?5:0)+(hasApex(b)?APEX_COST:0)+(hasLegend(b)?LEGEND_COST:0),0);
 const rowNeed=r=>r*4, CAP_NEED=40;
-function addTree(t){if(!P.cls)return;BRANCHES[P.cls].forEach((br,b)=>{for(const n of br.rows.flat()){const r=rank(n.id);if(r&&n.stat)t[n.stat]=(t[n.stat]||0)+n.val*r}if(hasCap(b))t[br.capStat]=(t[br.capStat]||0)+40;if(hasApex(b))t[br.capStat]=(t[br.capStat]||0)+120})}
+function addTree(t){if(!P.cls)return;BRANCHES[P.cls].forEach((br,b)=>{for(const n of br.rows.flat()){const r=rank(n.id);if(r&&n.stat)t[n.stat]=(t[n.stat]||0)+n.val*r}if(hasCap(b))t[br.capStat]=(t[br.capStat]||0)+40;if(hasApex(b))t[br.capStat]=(t[br.capStat]||0)+120;if(hasLegend(b))t[br.capStat]=(t[br.capStat]||0)+300})}
 function buyNode(b,r,n,times){while(times-->0&&points()>0&&rank(n.id)<5&&branchSpent(P.cls,b)>=rowNeed(r))P.tree['n'+n.id]=rank(n.id)+1}

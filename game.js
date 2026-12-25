@@ -25,7 +25,7 @@ function bonus(k){
   return v/100+extraBonus(k);
 }
 const nodes=i=>P.tree['p'+i]||0, key=i=>!!P.tree['k'+i], fused=i=>!!P.tree['f'+i];
-const spent=()=>[0,1,2].reduce((a,i)=>a+nodes(i)+(key(i)?3:0)+(fused(i)?2:0),0)+treeSpent();
+const spent=()=>[0,1,2].reduce((a,i)=>a+nodes(i)+(key(i)?3:0)+(fused(i)?2:0),0)+[3,4,5].reduce((a,i)=>a+(key(i)?3:0),0)+treeSpent();
 const points=()=>P.lvl-spent();
 const dmg=()=>(3+P.lvl*.9)*Math.pow(1.03,P.lvl)*(1+bonus('dmg'))*(key(0)?1.7:1)*(key(2)?.8:1)*(P.band.length?1.05:1)*(P.cls?mDmg()*pageDmg()*(BAL[P.cls]||1):1);
 const maxHp=()=>(120+P.lvl*14)*Math.pow(1.025,P.lvl)*(1+bonus('hp'))*(key(0)?.6:1);
@@ -34,9 +34,9 @@ const atkGap=()=>.36/(1+bonus('spd'))/(key(1)?1.6:1)/(P.cls?mSpd():1);
 const moveCd=i=>CLS[P.cls].moves[i].cd*power(i).cd/(1+bonus('mcd'));
 const chapterOf=p=>p/4|0;
 const theme=()=>CH[chapterOf(P.page)%CH.length];
-const foeHp=(p=fightPage())=>7*Math.pow(1.115,Math.min(100,p))*Math.pow(1.016,clamp(p-30,0,70))*Math.pow(1.05,Math.max(0,p-100))*(1+chapterOf(p)/5|0)*(run?run.hp:1);
-const foeAtk=(p=fightPage())=>3.4*Math.pow(1.092,Math.min(100,p))*Math.pow(1.028,Math.max(0,p-100))*(run?run.atk:1);
-function power(i){const n=nodes(i);return{dmg:(n>=1?1.4:1)*(n>=5?2:1)*(key(1)?.75:1),cd:n>=2?.8:1,size:n>=3?1.45:1,echo:n>=4,gold:n>=5,n}}
+const foeHp=(p=fightPage())=>7*Math.pow(1.115,Math.min(100,p))*Math.pow(1.016,clamp(p-30,0,70))*Math.pow(1.05,clamp(p-100,0,100))*Math.pow(1.022,Math.max(0,p-200))*(1+chapterOf(p)/5|0)*(run?run.hp:1);
+const foeAtk=(p=fightPage())=>3.4*Math.pow(1.092,Math.min(100,p))*Math.pow(1.028,clamp(p-100,0,100))*Math.pow(1.012,Math.max(0,p-200))*(run?run.atk:1);
+function power(i){const n=nodes(i);return{dmg:(n>=1?1.4:1)*(n>=5?2:1)*(n>=6?1.5:1)*(n>=8?1.6:1)*(key(1)?.75:1),cd:(n>=2?.8:1)*(n>=7?.8:1),size:n>=3?1.45:1,echo:n>=4,gold:n>=5,n}}
 
 // ---- spawning and damage ----
 function spawn(minion){
@@ -57,6 +57,7 @@ function spacing(dt){
   for(const e of living()){
     if(e.jump||e.f!==hero.f)continue;
     const d=e.x-hero.x,gap=standoff(e);if(Math.abs(d)>=gap-1)continue;
+    if(e.rank>0){const want=gap+Math.min(e.rank,5)*11;if(Math.abs(d)<want-1)e.x=clamp(e.x+(Math.sign(d)||1)*Math.min(want-Math.abs(d),120*dt),8,W-8);continue}
     const side=Math.sign(d)||hero.face,step=Math.min(gap-Math.abs(d),260*dt),heroRoom=hero.x-side*step>16&&hero.x-side*step<W-16,foeRoom=e.x+side*step>8&&e.x+side*step<W-8;
     if(e.boss?heroRoom:!foeRoom&&heroRoom)hero.x-=side*step;else if(foeRoom)e.x+=side*step;
   }
@@ -122,7 +123,7 @@ function addGear(g){
 }
 function salvage(id){const g=P.gear.find(x=>x.id===id);if(!g||P.eq.includes(id))return;P.ink+=Math.round(5*RARITY[g.tier][2]);P.gear=P.gear.filter(x=>x!==g)}
 const upCost=g=>Math.round(30*RARITY[g.tier][2]*Math.pow(1.4,g.up));
-function upgrade(g){const c=upCost(g);if(P.ink<c||g.up>=20)return;P.ink-=c;g.up++;g.val=Math.round(g.base*(1+g.up*.15))}
+function upgrade(g){const c=upCost(g);if(P.ink<c||g.up>=30)return;P.ink-=c;g.up++;g.val=Math.round(g.base*(1+g.up*.15))}
 function openSealed(){
   if(P.keys<1||P.sealed<1)return null;P.keys--;P.sealed--;count('envelopes');sfx('loot');
   const r=Math.random();
@@ -158,7 +159,7 @@ function bossWin(){
   }else P.ink+=100+P.page*10;
   gainXp(Math.ceil((60+P.page*30)*(b.big?3:1)));
   bossEnd();
-  if(P.page===199&&first)toast('You broke THE HAND. The Endless Margins open.');
+  if(P.page===lastPage()-1&&first)toast('The last page is yours. The Endless Margins open.');
   P.page++;P.best=Math.max(P.best,P.page);P.kills=0;P.ready=false;
   save();dirty=true;
 }
@@ -194,7 +195,9 @@ function update(dt){
   hero.artCd=(hero.artCd||0)-dt;
 
   runTick(dt);
-  if(!boss){spawnT-=dt;if(spawnT<=0&&living().length<16){const n=2+(Math.random()*4|0)+(Math.random()<bonus('swarm')?2:0)+(run&&run.swarm?3:0);for(let i=0;i<n;i++)spawn();spawnT=run?rnd(1.1,1.7):rnd(2.4,3.6)}}
+  if(!boss){spawnT-=dt;const cap=crowdCap(),have=living().length;if((spawnT<=0||have<cap*.3&&spawnT<1)&&have<cap){const n=Math.min(cap-have,2+(Math.random()*4|0)+(cap/8|0)+(Math.random()<bonus('swarm')?2:0)+(run&&run.swarm?3:0));for(let i=0;i<n;i++){spawn();if(Math.random()<.25){const e=foes[foes.length-1];e.f=hero.f;e.y=floors[e.f]}}spawnT=run?rnd(1,1.5):rnd(1.8,2.8)}}
+
+  arsenalTick(dt);rankFoes();
 
   // hero hunts the nearest foe
   hero.cd-=dt;hero.swing=Math.max(0,hero.swing-dt);
@@ -211,9 +214,11 @@ function update(dt){
     if(tgt.f!==hero.f){if(hero.swing<=0)jumpTo(hero,hero.f+Math.sign(tgt.f-hero.f),hero.x+clamp(dx-hero.face*standoff(tgt),-90,90))}
     else if(Math.abs(dx)>reach){hero.x+=hero.face*165*dt;hero.walk+=dt*16}
     else if(hero.cd<=0){
-      hero.cd=atkGap();hero.swing=.24;
-      if(ranged){fx.push({type:'shot',t:0,life:.14,c:CLS[P.cls].color,x:hero.x,y:hero.y-28,x2:tgt.x,y2:tgt.y-24});hurt(tgt,dmg(),hero.face)}
-      else for(const e of living())if(e.f===hero.f&&(e.x-hero.x)*hero.face>-14&&Math.abs(e.x-hero.x)<reach+14)hurt(e,dmg(),hero.face);
+      hero.cd=atkGap()/(frenzy>0?2:1);hero.swing=.24;
+      if(ranged){fx.push({type:'shot',t:0,life:.14,c:CLS[P.cls].color,x:hero.x,y:hero.y-28,x2:tgt.x,y2:tgt.y-24});hurt(tgt,dmg(),hero.face);
+        for(const e of living().filter(e=>e!==tgt&&e.f===tgt.f&&(e.x-hero.x)*hero.face>0).slice(0,Math.min(4,P.lvl/15|0)))hurt(e,dmg()*.7,hero.face)}
+      else for(const e of living())if(e.f===hero.f&&(e.x-hero.x)*hero.face>-14&&Math.abs(e.x-hero.x)<reach+14+Math.min(70,P.lvl))hurt(e,dmg(),hero.face);
+      if(++comboHits>=5){comboHits=0;finisher()}
       mBasic(tgt);shake=Math.max(shake,1.5);
     }
   }
@@ -245,23 +250,14 @@ function update(dt){
     if(e.jump){doJump(e,dt);continue}
     const dx=hero.x-e.x;e.face=Math.sign(dx)||1;e.hop-=dt;e.cool-=dt;
     if(e.f!==hero.f){if(e.hop<=0&&e.x>20&&e.x<W-20){e.hop=rnd(3,7);jumpTo(e,e.f+Math.sign(hero.f-e.f),e.x+rnd(-50,50));continue}}
-    const range=e.type==='thrower'?110:standoff(e)+2;
+    const range=e.type==='thrower'?110:standoff(e)+2+Math.min(e.rank||0,5)*11;
     if(Math.abs(dx)>range||e.f!==hero.f){e.x+=e.face*e.sp*dt;e.walk+=dt*e.sp*.17}
-    else if(e.cool<=0){e.cool=1.3;e.jab=.25;hero.hp-=mHurt(e.atk*(1-Math.min(.6,bonus('guard'))));if(e.type==='thrower')fx.push({type:'shot',t:0,life:.18,c:theme().foe,x:e.x,y:e.y-28,x2:hero.x,y2:hero.y-24})}
+    else if(e.cool<=0&&(e.rank||0)<3){e.cool=1.3;e.jab=.25;hero.hp-=mHurt(e.atk*(1-Math.min(.6,bonus('guard'))));if(e.type==='thrower')fx.push({type:'shot',t:0,life:.18,c:theme().foe,x:e.x,y:e.y-28,x2:hero.x,y2:hero.y-24})}
   }
 
   spacing(dt);
 
-  for(const m of minions){
-    m.life-=dt;m.cd-=dt;
-    if(m.jump){doJump(m,dt);continue}
-    const e=nearest(m.x,m.f)[0];if(!e)continue;
-    m.face=Math.sign(e.x-m.x)||1;
-    if(e.f!==m.f)jumpTo(m,m.f+Math.sign(e.f-m.f),m.x+m.face*30);
-    else if(Math.abs(e.x-m.x)>36){m.x+=m.face*130*dt;m.walk+=dt*16}
-    else if(m.cd<=0){m.cd=.45;hurt(e,m.dmg,m.face,m.c)}
-  }
-  minions=minions.filter(m=>m.life>0);
+  armyUpdate(dt);
   for(const o of [...fx])updateFx(o,dt);
   fx=fx.filter(o=>o.t<o.life);
   foes=foes.filter(e=>!e.dead);
@@ -303,7 +299,7 @@ function tap(x,y){
   count('taps');
   if(plane&&Math.hypot(x-plane.x,y-plane.y)<38){count('planes');sfx('loot');burst(plane.x,plane.y,'#ffcc33',40,260);plane=null;planeT=rnd(70,140);P.ink+=30+P.page*4;addFrag('Caught it!');return}
   if(boss&&boss.tele>0)return block();
-  for(const e of living())if(!e.boss&&Math.hypot(x-e.x,y-e.y+22)<28){hurt(e,dmg()*1.5,1);burst(x,y,CLS[P.cls].color,8);break}
+  tapFoe(x,y);
 }
 // Progress while the game was closed: kills and loot, never past a boss.
 function offline(){
