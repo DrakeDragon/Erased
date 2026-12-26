@@ -29,7 +29,7 @@ const spent=()=>[0,1,2].reduce((a,i)=>a+nodes(i)+(key(i)?3:0)+(fused(i)?2:0),0)+
 const points=()=>P.lvl-spent();
 const dmg=()=>(3+P.lvl*.9)*Math.pow(1.03,P.lvl)*(1+bonus('dmg'))*(key(0)?1.7:1)*(key(2)?.8:1)*(P.band.length?1.05:1)*(P.cls?mDmg()*pageDmg()*(BAL[P.cls]||1):1);
 const maxHp=()=>(120+P.lvl*14)*Math.pow(1.025,P.lvl)*(1+bonus('hp'))*(key(0)?.6:1);
-const xpNeed=()=>Math.floor(25*Math.pow(P.lvl,1.75)*(1+Math.max(0,P.lvl-40)*.02));
+const xpNeed=()=>Math.floor(25*Math.pow(P.lvl,1.75)*(1+clamp((P.lvl-4)/12,0,1)*2)*(1+Math.max(0,P.lvl-40)*.02));
 const atkGap=()=>.36/(1+bonus('spd'))/(key(1)?1.6:1)/(P.cls?mSpd():1);
 const moveCd=i=>CLS[P.cls].moves[i].cd*power(i).cd/(1+bonus('mcd'));
 const chapterOf=p=>p/4|0;
@@ -102,7 +102,7 @@ function reward(e){
   const luck=1+bonus('luck');
   if(Math.random()<.16){const n=Math.ceil((1+P.page*.2)*(1+bonus('ink')));P.ink+=n;text('+'+n+' ink',e.x,e.y-44,'#3a7bd5',11)}
   if(Math.random()<.012*luck)addGear(rollGear(0));
-  if(Math.random()<.004*luck){P.sealed++;toast('Rare find: a Sealed Envelope ✉');text('✉ SEALED',e.x,e.y-52,'#b8860b',16)}
+  if(Math.random()<.0007*luck){P.sealed++;toast('Rare find: a Sealed Envelope ✉');text('✉ SEALED',e.x,e.y-52,'#b8860b',16)}
   if(Math.random()<.0007*luck){addFrag('A torn key piece fell out!')}
   if(P.total-P.bounty.at>=bountyGoal()){P.bounty.at=P.total;P.bounty.n++;addFrag('Bounty done!');P.ink+=50+P.page*5}
   dirty=true;
@@ -155,7 +155,7 @@ function bossWin(){
       if(!P.powers.includes(b.ch)){P.powers.push(b.ch);if(P.eqp.length<3)P.eqp.push(b.ch);toast('Stolen power: '+CH[b.ch].power)}
       const next=CLASSES.find(c=>c.id!==P.cls&&!P.freed.includes(c.id));
       if(next){P.freed.push(next.id);if(P.band.length<2)P.band.push(next.id);toast(next.name+' was redrawn and joins you!')}
-    }else{P.sealed++;addFrag('The herald dropped something.')}
+    }else addFrag('The herald dropped something.')
   }else P.ink+=100+P.page*10;
   gainXp(Math.ceil((60+P.page*30)*(b.big?3:1)));
   bossEnd();
@@ -304,7 +304,7 @@ function tap(x,y){
 // Progress while the game was closed: kills and loot, never past a boss.
 function offline(){
   const s=Math.min((Date.now()-P.t)/1000,8*3600*(1+bonus('offline')));if(s<60||!P.cls||run)return null;
-  const n=Math.floor(s*.5),xp=Math.ceil(n*(2+P.page*.6)*(1+bonus('xp'))*.6),ink=Math.round(n*.1*(1+P.page*.2)),env=Math.min(10,Math.floor(n*.0015)),before=P.lvl;
+  const n=Math.floor(s*.5),xp=Math.ceil(n*(2+P.page*.6)*(1+bonus('xp'))*.6),ink=Math.round(n*.1*(1+P.page*.2)),env=Math.min(3,Math.floor(n*.0003)),before=P.lvl;
   P.total+=n;P.ink+=ink;P.sealed+=env;charge=NEED;
   if(P.kills<KILLS_PER_PAGE){P.kills=Math.min(KILLS_PER_PAGE,P.kills+n);P.ready=P.kills>=KILLS_PER_PAGE}
   gainXp(xp);toasts.length=0;save();

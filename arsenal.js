@@ -202,7 +202,7 @@ function rushUpdate(dt){
   if(rush.spawn<=0){rush.spawn=.75;const side=Math.random()<.5?-1:1,f=Math.random()*4|0;rush.gold.push({x:side<0?-20:W+20,f,vx:-side*rnd(55,105),t:0});for(let i=0;i<3;i++)spawn()}
   for(const o of rush.gold){o.t+=dt;o.x+=o.vx*dt;o.y=floors[o.f]-55+Math.sin(o.t*5)*18}
   rush.gold=rush.gold.filter(o=>o.x>-30&&o.x<W+30);
-  if(rush.t<=0){const n=rush.got,ink=Math.round((40+P.page*6)*(1+n)*(1+bonus('ink')));P.ink+=ink;if(n>=8)P.sealed++;if(n>=15)addFrag('Rush champion!');toast('Ink Rush over: '+n+' gold tapped, +'+ink+' ink'+(n>=8?', +1 envelope':''));rush=null;save()}
+  if(rush.t<=0){const n=rush.got,ink=Math.round((40+P.page*6)*(1+n)*(1+bonus('ink')));P.ink+=ink;if(n>=8)addFrag('Rush champion!');if(n>=15)P.sealed++;toast('Ink Rush over: '+n+' gold tapped, +'+ink+' ink'+(n>=15?', +1 envelope':''));rush=null;save()}
 }
 function comboTap(){tapCombo++;tapT=2.5;if(tapCombo>=15){tapCombo=0;frenzy=10;flash=.6;shake=12;sfx('level');toast('FRENZY! Double speed for 10 seconds')}}
 function strikeFx(x,y){burst(x,y,'#fff',10,200);fx.push({type:'shot',t:0,life:.16,c:'#ffcc33',x:x+30,y:y-200,x2:x,y2:y})}

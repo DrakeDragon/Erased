@@ -42,7 +42,24 @@ function doodle(kind,x,y,s){
   if(kind==='peak'){poly([-40,0,-8,-50,4,-30,16,-44,40,0])}
   if(kind==='flame'){g.moveTo(0,0);g.bezierCurveTo(-24,-6,-8,-30,-2,-48);g.bezierCurveTo(4,-30,28,-12,0,0)}
   if(kind==='hand'){poly([-20,0,-20,-30,-14,-30,-14,-48,-7,-48,-7,-32,-4,-54,3,-54,4,-32,8,-50,15,-50,13,-28,22,-36,28,-32,14,0])}
-  g.stroke();g.restore();
+  if(colorAmount()>0&&g===bgx)g.fill();g.stroke();g.restore();
+}
+// Late in the book the pages get colored in: nothing until page 61, fully colored by page 241.
+const colorAmount=()=>clamp((P.page-60)/180,0,1);
+function colorIn(t,c){
+  if(c<=0)return;
+  let seed=P.page*311+7;const r=(a,b)=>{seed=(seed*16807)%2147483647;return a+seed/2147483647*(b-a)};
+  const dark=lum(t.paper)<110,hue=(chapterOf(P.page)*47+200)%360,col=(h,a,l=0)=>`hsla(${(hue+h)%360},${dark?60:80}%,${(dark?34:64)+l}%,${a})`;
+  const k=.35+.65*c;
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,col(0,.5*k));sky.addColorStop(.55,col(50,.3*k));sky.addColorStop(1,col(110,.42*k));
+  g.fillStyle=sky;g.fillRect(0,0,W,H+2);
+  // crayon strokes: more of them the further you get
+  g.lineCap='round';
+  for(let i=0,n=Math.round(8+52*c);i<n;i++){const x=r(-20,W),y=r(0,H),len=r(30,80);g.strokeStyle=col(r(-30,150),.2+.12*c);g.lineWidth=r(4,9);
+    g.beginPath();g.moveTo(x,y);for(let j=1;j<7;j++)g.lineTo(x+j*len/7,y+(j%2?-r(8,18):r(0,6)));g.stroke()}
+  floors.forEach((f,i)=>{
+    g.fillStyle=col(90+i*35,.5*k,dark?4:-8);g.beginPath();g.moveTo(0,f+2);let x=0;for(;x<=W;x+=20)g.lineTo(x,f-14-Math.abs(Math.sin(x/57+i*2+P.page))*24*c);g.lineTo(x,f+2);g.fill();
+    g.fillStyle=col(140+i*20,.75*k,dark?0:-12);g.fillRect(0,f+3,W,9+11*c)});
 }
 function paintPage(){
   const t=theme(),p=P.page%4,key=P.page+':'+cv.width+'x'+cv.height;if(key===bgKey)return;bgKey=key;
@@ -65,10 +82,12 @@ function paintPage(){
   g.globalAlpha=1;
   const tint=['rgba(255,190,120,.10)','rgba(255,255,255,0)','rgba(190,60,120,.20)','rgba(10,10,60,.34)'][p];
   g.fillStyle=tint;g.fillRect(0,0,W,H+2);
+  const c=colorAmount();colorIn(t,c);
   g.globalAlpha=.6;g.fillStyle=t.ink;g.strokeStyle=t.ink;g.lineWidth=2;
-  if(p===0||p===2)circle(r(60,340),p?H*.16:H*.09,p?26:18,false);
+  if(p===0||p===2){const sx=r(60,340),sy=p?H*.16:H*.09,sr=p?26:18;if(c>0){const keep=g.fillStyle;g.fillStyle=`rgba(255,200,50,${.35+.55*c})`;circle(sx,sy,sr);g.fillStyle=keep}circle(sx,sy,sr,false)}
   if(p===3){g.beginPath();g.arc(r(60,340),H*.09,20,.6,4.4);g.stroke();for(let i=0;i<40;i++)circle(r(0,W),r(0,H*.5),r(.6,1.8))}
-  g.globalAlpha=.28;
+  g.globalAlpha=.28+.3*c;
+  if(c>0)g.fillStyle=`hsla(${(chapterOf(P.page)*47+330)%360},75%,${lum(t.paper)<110?40:55}%,${c})`;
   for(const f of floors)for(let x=r(10,60);x<W;x+=r(60,130))doodle(t.doodle,x,f,r(.7,1.4));
   g.globalAlpha=1;g.lineWidth=3;g.lineCap='round';
   floors.forEach((y,i)=>{g.beginPath();g.moveTo(0,y+2);for(let x=20;x<=W;x+=20)g.lineTo(x,y+2+Math.sin(x*.7+i*3+P.page)*1.4);g.stroke();

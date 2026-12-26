@@ -72,12 +72,14 @@ A stick figure idle action RPG set inside a discarded sketchbook. An Author drew
 
 **First-time boss rewards**
 
-- Herald: 1 sealed envelope and 1 key piece.
+- Herald: 1 key piece.
 - Chapter boss: 1 key, 1 envelope, that boss's **stolen power**, and a freed fighter who can join you.
 
 **Travel.** Play, Map lets you return to any page you have reached.
 
-**While you are away**, your fighter keeps erasing at half a kill per second for up to 8 hours (more with offline bonuses). You collect experience, ink and up to 10 envelopes, the page fills toward its boss, and your ultimate is ready. It never beats a boss for you.
+**While you are away**, your fighter keeps erasing at half a kill per second for up to 8 hours (more with offline bonuses). You collect experience, ink and up to 3 envelopes, the page fills toward its boss, and your ultimate is ready. It never beats a boss for you.
+
+**The pages color in.** From page 61 crayon color creeps into the paper, sky, hills and doodles, getting richer until the book is fully colored by page 241.
 
 ## All tiers, chapters and bosses
 
@@ -671,7 +673,7 @@ Each class has its own weapon, two button moves, an ultimate, six arts, five sel
 
 # 5. Skills
 
-You earn **one skill point per level**. Skills are under Hero, Skills, in three views. Resetting is free.
+You earn **one skill point per level**. Levels come steadily at first and more slowly from the teens on, so each point is a real choice. Skills are under Hero, Skills, in three views. Resetting is free.
 
 ## The skill tree
 
@@ -734,7 +736,7 @@ Cost 3 points each. Big power with a price, and you can switch one off again.
 
 At **level 10** the eraser comes for the caged animals and you save one. If you choose later, a button stays on screen. Adopting another costs **3 keys**. Each pet keeps its own level and tree, and switching is free.
 
-- Your pet fights beside you, hunting its own enemies, biting, and cycling through every attack it knows.
+- Your pet fights beside you, hunting its own enemies and cycling through every attack it knows. It steps to a distance that suits its next attack: claws get close, breath and thrown attacks stay back. The Drake, Owl, Phoenix, Spider, Toad and Moth also use a small ranged shot as their basic attack; the others bite.
 - It gains experience from your kills (a boss counts as 25), up to **level 250**.
 - Its look changes: Young (1), Grown (10), Fierce (25), Ancient (50), Mythic (100).
 - Each pet gives **you** a bonus that grows with its level.
@@ -1183,7 +1185,7 @@ Wear two pages whose tags match a recipe. The combo gives a bonus and fires its 
 | Armored Spine | Block 40% of damage |
 | Showman | +80% move and art damage |
 
-- **Ink Rush:** every 4 minutes, a 25 second event. Tap the gold blots for ink. 8 or more adds an envelope, 15 or more adds a key piece.
+- **Ink Rush:** every 4 minutes, a 25 second event. Tap the gold blots for ink. 8 or more adds a key piece, 15 or more adds an envelope.
 - **Blocking** boss slams.
 
 # 14. Daily, weekly and seasonal
@@ -1206,7 +1208,7 @@ Wear two pages whose tags match a recipe. The combo gives a bonus and fires its 
 | Lucky Friday | +40% rare finds |
 | Saturday Spree | +50% ink found |
 
-**Seasonal events** run all year. One is always live, with a bonus, falling effects and tokens. Event shop: envelope (40 tokens), surprise style (100), key (150).
+**Seasonal events** run all year. One is always live, with a bonus, falling effects and tokens. Event shop: envelope (100 tokens), surprise style (100), key (150).
 
 | Event | Dates | Bonus | Token |
 |---|---|---|---|

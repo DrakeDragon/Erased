@@ -80,7 +80,7 @@ const petSave=()=>P.pet&&P.pet.own[P.pet.id];
 const petDef=()=>P.pet&&PET[P.pet.id];
 const pr=id=>petSave()?.up[id]||0;
 const petPoints=()=>{const s=petSave();return s?s.lvl-Object.values(s.up).reduce((a,b)=>a+b,0):0};
-const petNeed=l=>Math.floor(12*Math.pow(l,1.35));
+const petNeed=l=>Math.floor(28*Math.pow(l,1.35));
 const petStage=l=>PET_STAGES.reduce((a,[n],i)=>l>=n?i:a,0);
 const petCan=n=>pr(n.id)<n.max&&petPoints()>0&&(!n.from.length||n.from.some(f=>pr(f)));
 function petBuy(n){if(!petCan(n))return;petSave().up[n.id]=pr(n.id)+1;dirtyStats();save()}
@@ -100,26 +100,48 @@ function adoptPet(id){
 
 // ---- in the fight ----
 let petBody=null;
+// How far from its target a pet stands for each attack, so it never breathes fire nose to nose.
+const PET_REACH={'Claw Rake':55,'Tail Whip':55,'Swipe':55,'Shell Bash':45,'Belly Flop':70,'Howl':80,'Kind Flame':85,'Wing Gale':95,'Roar':95,'Honey Break':70,
+  'Strike':90,'Shell Spin':110,'Big Gulp':110,'Midnight Hiss':120,'Ember Breath':120,'Inferno Ring':125,'Fireball':185,'Bone Fetch':170,'Yarn Roll':170,'Boulder Toss':180};
+const PET_RANGED=['drake','owl','phoenix','spider','toad','moth'];
+const petKnown=()=>{const s=petSave();return petDef().attacks.map((a,i)=>i).filter(i=>s.lvl>=petDef().attacks[i].l)};
+// pick the side of the target with the most room
+function petSpot(m,e,want){
+  const foesHere=living().filter(q=>q.f===e.f);let best=m.x,top=-1e9;
+  for(const x of [e.x-want,e.x+want].map(v=>clamp(v,14,W-14))){
+    let room=want;for(const q of foesHere)room=Math.min(room,Math.abs(q.x-x));
+    const score=room-Math.abs(x-m.x)*.12-(Math.abs(x-hero.x)<38?40:0);
+    if(score>top){top=score;best=x}}
+  return best;
+}
+let petShots=[];
 function petTick(dt){
-  if(!P.pet){petBody=null;return}
-  if(!petBody)petBody={x:clamp(hero.x-50,20,W-20),y:hero.y,f:hero.f,face:1,walk:0,jump:null,cd:1,acd:3,next:0,act:0};
+  if(!P.pet){petBody=null;petShots=[];return}
+  if(!petBody){petBody={x:clamp(hero.x-50,20,W-20),y:hero.y,f:hero.f,face:1,walk:0,jump:null,cd:1,acd:3,next:0,act:0};petShots=[]}
   const m=petBody,s=petSave(),d=petDef();
   m.cd-=dt;m.acd-=dt;m.act=Math.max(0,m.act-dt);
+  const bite=(q,face)=>{const c=d.color,k=petPower(),r=24+pr('big')*9+pr('wide')*12;
+    for(const o of [q,...near_(q,r)])hurt(o,dmg()*k*(o===q?1:.6),face,c)};
+  for(const p of petShots){p.t+=dt;if(p.t>=p.dur&&!p.e.dead&&living().includes(p.e))bite(p.e,p.face)}
+  petShots=petShots.filter(p=>p.t<p.dur);
   if(hero.dead)return;
   if(m.jump)return doJump(m,dt);
   const all=living();
   // it hunts near you, but picks its own enemy
-  const near=all.length?nearest(m.x,m.f):[],e=near[0];
-  const goalF=e?e.f:hero.f,goalX=e?e.x:hero.x-hero.face*48;
+  const e=all.length?nearest(m.x,m.f)[0]:null,ranged=PET_RANGED.includes(d.kind)||PET_RANGED.includes(d.id);
+  const known=petKnown(),nextA=known[m.next%known.length],reach=PET_REACH[d.attacks[nextA].n]||150;
+  const base=ranged?120:44,want=ranged?Math.max(base,reach):m.acd<.8?reach:base;
+  const goalF=e?e.f:hero.f,goalX=e?petSpot(m,e,want):hero.x-hero.face*48;
   if(goalF!==m.f)return jumpTo(m,m.f+Math.sign(goalF-m.f),m.x+clamp(goalX-m.x,-70,70));
-  const dx=goalX-m.x;if(Math.abs(dx)>1)m.face=Math.sign(dx);
-  if(Math.abs(dx)>(e?34:12)){const v=Math.min(Math.abs(dx),170*dt);m.x+=m.face*v;m.walk+=v*.14}
-  else if(e&&m.cd<=0){m.cd=.7/(1+pr('frenzy')*.1+pr('hunter')*.05);m.act=.22;const c=d.color,k=petPower(),r=24+pr('big')*9+pr('wide')*12;
-    for(const q of [e,...near_(e,r)])hurt(q,dmg()*k*(q===e?1:.6),m.face,c)}
-  if(m.acd<=0&&all.length&&!ult){
-    const known=d.attacks.map((a,i)=>i).filter(i=>s.lvl>=d.attacks[i].l),i=known[m.next++%known.length];
-    m.acd=4.2/(1+pr('quick')*.06+pr('haste')*.04)/(frenzy>0?2:1);petAttack(i);
-    if(Math.random()<pr('twin')*.15+pr('echo2')*.1)petAttack(i)}
+  const dx=goalX-m.x,set=Math.abs(dx)<=14;
+  if(Math.abs(dx)>6){const v=Math.min(Math.abs(dx),260*dt);m.x+=Math.sign(dx)*v;m.walk+=v*.14}
+  if(e)m.face=Math.sign(e.x-m.x)||m.face;else if(Math.abs(dx)>6)m.face=Math.sign(dx);
+  if(e&&m.cd<=0&&(set||(!ranged&&Math.abs(e.x-m.x)<=base+10))){m.cd=.7/(1+pr('frenzy')*.1+pr('hunter')*.05);m.act=.22;
+    if(ranged)petShots.push({x:m.x,y:floors[m.f]-24,e,t:0,dur:.22,face:m.face});
+    else if(Math.abs(e.x-m.x)<=base+18)bite(e,m.face)}
+  if(m.acd<=0&&all.length&&!ult&&(set||m.acd<-.9)){
+    m.next++;m.acd=4.2/(1+pr('quick')*.06+pr('haste')*.04)/(frenzy>0?2:1);petAttack(nextA);
+    if(Math.random()<pr('twin')*.15+pr('echo2')*.1)petAttack(nextA)}
 }
 function petAttack(i){
   const m=petBody,d=petDef(),a=d.attacks[i];m.act=.35;
@@ -168,7 +190,9 @@ const basePetDraw=draw;
 draw=function(){
   basePetDraw();if(!P.pet||!petBody||hero.dead||!P.cls)return;
   const m=petBody,s=petSave(),st=petStage(s.lvl);
-  g.save();g.setTransform(S,0,0,S,0,0);stickPet(P.pet.id,m.x,m.y,m.face,m.walk,.95+st*.12,st,m.act);g.restore();
+  g.save();g.setTransform(S,0,0,S,0,0);
+  for(const p of petShots){const q=p.t/p.dur,x=p.x+(p.e.x-p.x)*q,y=p.y+(p.e.y-22-p.y)*q;blob(x,y,6,INK);dot(x,y,3.5,petDef().color)}
+  stickPet(P.pet.id,m.x,m.y,m.face,m.walk,.95+st*.12,st,m.act);g.restore();
 };
 // draws a pet into any canvas, for menus
 function paintPet(cv_,id,stage=0,size=1.6){

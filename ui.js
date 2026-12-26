@@ -122,7 +122,7 @@ events(box){
   const e=currentEvent(),have=P.tokens[e.id]||0;
   const c=card(el('b',null,'Live now: '+e.name),el('br'),el('small',null,'+'+e.amt+'% '+EFFECT[e.stat][2]+'. Enemies sometimes drop '+e.token+'. You have '+have+'.'));c.style.borderColor='#ff2bd6';box.append(c);
   const buy=(label,cost,fn)=>{const b=btn(label+' · '+cost+' '+e.token,()=>{if((P.tokens[e.id]||0)<cost)return;P.tokens[e.id]-=cost;fn();act()});b.disabled=have<cost;box.append(b)};
-  buy('Sealed envelope',40,()=>{P.sealed++});buy('Key',150,()=>{P.keys++});buy('Surprise new style',100,()=>{const s=randomLocked();if(s){unlock(...s);toast('New style: '+COSMETICS[s[0]][s[1]])}});
+  buy('Sealed envelope',100,()=>{P.sealed++});buy('Key',150,()=>{P.keys++});buy('Surprise new style',100,()=>{const s=randomLocked();if(s){unlock(...s);toast('New style: '+COSMETICS[s[0]][s[1]])}});
   box.append(el('b',null,'The whole year'));const M_=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   EVENTS.forEach(v=>box.append(card(row_(el('b',null,v.name),el('small',null,M_[v.from[0]]+' '+v.from[1]+' to '+M_[v.to[0]]+' '+v.to[1])),el('small',null,'+'+v.amt+'% '+EFFECT[v.stat][2]))));
   box.append(el('b',null,'Every week'));WEEKDAY.forEach(w=>box.append(el('small',null,w[0]+': +'+w[2]+'% '+EFFECT[w[1]][2])));
